@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TERMINUS X — DHANIE & SYIFA</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/js/all.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap');
+        
+        :root {
+            --neon-pink: #ff00d0;
+            --bright-glow: rgba(255, 0, 208, 0.6);
+            --neon-cyan: #00f2ff;
+            --neon-gold: #ffcc00;
+            --bg-black: #020202;
+        }
+
+        body { 
+            background: var(--bg-black);
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .cyber-grid {
+            position: fixed; inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 0, 208, 0.1) 1px, transparent 1px), 
+                linear-gradient(90deg, rgba(255, 0, 208, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px; perspective: 800px;
+            transform: rotateX(60deg) scale(2.5); transform-origin: top;
+            z-index: -1; animation: moveGrid 12s linear infinite;
+        }
+        @keyframes moveGrid { from { background-position: 0 0; } to { background-position: 0 50px; } }
+
+        .dna-card {
+            background: rgba(15, 0, 20, 0.95);
+            backdrop-filter: blur(30px);
+            border: 3px solid var(--neon-pink);
+            border-radius: 3rem;
+            box-shadow: 0 0 70px var(--bright-glow), inset 0 0 20px var(--bright-glow);
+            width: 100%; max-width: 380px; position: relative;
+        }
+
+        .scanner-line {
+            position: absolute; width: 100%; height: 3px;
+            background: #fff; box-shadow: 0 0 25px var(--neon-pink), 0 0 10px #fff;
+            top: 0; animation: scanning 2.5s ease-in-out infinite; left: 0;
+        }
+        @keyframes scanning { 0%, 100% { top: 5%; opacity: 0; } 50% { top: 95%; opacity: 1; } }
+
+        .omni-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2rem; backdrop-filter: blur(20px);
+        }
+
+        .neon-text {
+            color: #fff;
+            text-shadow: 0 0 10px var(--neon-pink);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .halaman {
+            display: none; animation: warpIn 0.5s ease forwards;
+            height: calc(100vh - 160px); overflow-y: auto; padding: 1.5rem;
+        }
+        .halaman.aktif { display: block; }
+
+        @keyframes warpIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .btn-core {
+            width: 75px; height: 75px;
+            background: linear-gradient(45deg, var(--neon-pink), var(--neon-gold));
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            transform: translateY(-35px); border: 4px solid var(--bg-black);
+            box-shadow: 0 0 40px var(--neon-pink);
+        }
+
+        .gold-badge {
+            background: rgba(255, 204, 0, 0.1);
+            border: 1px solid var(--neon-gold);
+            color: var(--neon-gold);
+            padding: 2px 10px; border-radius: 10px; font-size: 8px; font-weight: 900;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cyber-grid"></div>
+
+    <div id="screen-login" class="fixed inset-0 z-[10000] flex items-center justify-center p-8 bg-black">
+        <div class="dna-card p-12 text-center overflow-hidden">
+            <div class="scanner-line"></div>
+            <div class="mb-8"><i class="fas fa-fingerprint text-5xl text-fuchsia-500"></i></div>
+            <h1 class="neon-text text-2xl mb-2 tracking-tighter uppercase">DHANIE & SYIFA</h1>
+            <p class="text-[9px] font-mono text-cyan-400 tracking-[0.4em] mb-10 uppercase">Security Protocol Active</p>
+
+            <div class="space-y-6">
+                <input type="password" id="pin-input" placeholder="••••" 
+                    class="w-full bg-white/5 p-5 rounded-2xl text-center text-4xl font-black border-2 border-white/10 outline-none focus:border-neon-pink transition-all text-white">
+                <button onclick="checkPin()" class="w-full py-5 bg-white text-black font-black rounded-2xl uppercase text-xs tracking-[0.3em] active:scale-95 transition-all">
+                    Otorisasi Masuk
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-app" class="hidden">
+        <header class="p-8 flex justify-between items-center sticky top-0 z-50 bg-black/60 backdrop-blur-xl border-b border-white/5">
+            <div>
+                <p class="text-[10px] text-cyan-400 font-black tracking-widest mb-1 uppercase">DHANIE & SYIFA VAULT</p>
+                <div class="flex flex-col">
+                    <h2 id="label-jam" class="text-3xl font-black neon-text leading-none">00:00</h2>
+                    <p id="label-tgl" class="text-[9px] text-white/40 font-bold mt-1 uppercase tracking-wider"></p>
+                </div>
+            </div>
+            <button onclick="exportVault()" class="w-12 h-12 omni-card flex items-center justify-center text-white border-white/20 border">
+                <i class="fas fa-shield-alt text-cyan-400"></i>
+            </button>
+        </header>
+
+        <main class="max-w-xl mx-auto pb-32">
+            
+            <section id="tab-home" class="halaman aktif space-y-5">
+                
+                <div class="omni-card p-6 border-2 border-yellow-500/30 bg-gradient-to-tr from-yellow-500/10 to-transparent">
+                    <div class="flex justify-between items-center mb-5">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-chart-area text-yellow-500"></i>
+                            <span class="text-[10px] font-black uppercase tracking-widest">Analisis Emas Antam</span>
+                        </div>
+                        <div id="gold-trend" class="gold-badge">STABIL</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-[9px] text-white/40 uppercase font-bold tracking-widest">Harga Per Gram</p>
+                            <p id="txt-gold-price" class="text-xl font-black text-yellow-500 font-mono tracking-tighter">Rp 0</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[9px] text-white/40 uppercase font-bold tracking-widest">Emas Dhanie & Syifa</p>
+                            <p id="txt-gold-gram" class="text-xl font-black text-white font-mono">0.00 <span class="text-[10px] text-yellow-500 uppercase">Gr</span></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/5">
+                        <p id="gold-advice" class="text-[9px] italic text-white/50 text-center uppercase tracking-tighter">Updating Live Market...</p>
+                    </div>
+                </div>
+
+                <div class="omni-card p-8 border-2 border-white/10 relative overflow-hidden">
+                    <p class="text-[11px] font-black text-cyan-400 uppercase tracking-[0.3em] mb-2">Total Dana Tersimpan</p>
+                    <h1 class="text-5xl font-black mb-6 flex items-baseline gap-2">
+                        <span id="txt-total" class="neon-text">0</span>
+                    </h1>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between font-mono text-[10px] font-bold uppercase">
+                            <span class="text-white/40 tracking-widest">Target 500 Juta</span>
+                            <span id="txt-pct" class="text-neon-pink">0%</span>
+                        </div>
+                        <div class="h-3 w-full bg-black/50 rounded-full border border-white/5 overflow-hidden">
+                            <div id="bar-pct" class="h-full bg-gradient-to-r from-neon-pink to-yellow-500 shadow-[0_0_15px_var(--neon-pink)] transition-all duration-1000"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="omni-card p-5 border-l-4 border-cyan-400">
+                        <p class="text-[8px] text-white/40 mb-1 uppercase font-black tracking-widest">Sisa Hari (2030)</p>
+                        <p class="text-xl font-black font-mono" id="txt-days">0</p>
+                    </div>
+                    <div class="omni-card p-5 border-l-4 border-yellow-400">
+                        <p class="text-[8px] text-white/40 mb-1 uppercase font-black tracking-widest">Rekomendasi /Bln</p>
+                        <p class="text-xl font-black font-mono" id="txt-suggest">Rp 0</p>
+                    </div>
+                </div>
+
+                <div class="omni-card p-4 h-[180px] border border-white/10">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </section>
+
+            <section id="tab-input" class="halaman space-y-6">
+                <div class="omni-card p-10 space-y-8">
+                    <div class="flex p-2 bg-black/50 rounded-2xl gap-2 border border-white/5">
+                        <button onclick="setUsr('Dhanie')" id="btn-dhanie" class="flex-1 py-4 rounded-xl font-black text-[10px] tracking-widest transition-all">DHANIE</button>
+                        <button onclick="setUsr('Syifa')" id="btn-syifa" class="flex-1 py-4 rounded-xl font-black text-[10px] tracking-widest transition-all">SYIFA</button>
+                    </div>
+                    <div class="text-center space-y-6">
+                        <input type="number" id="in-amt" class="w-full bg-transparent text-6xl font-black text-center outline-none text-yellow-500 placeholder:opacity-5" placeholder="0">
+                        <input type="text" id="in-note" class="w-full bg-white/5 p-5 rounded-xl text-center text-sm font-bold border border-white/5 outline-none text-white uppercase tracking-widest" placeholder="Deskripsi">
+                    </div>
+                    <button onclick="saveData()" class="w-full py-6 bg-white text-black font-black rounded-3xl text-xs tracking-[0.4em] active:scale-95 transition-all">
+                        LOG DATA
+                    </button>
+                </div>
+            </section>
+
+            <section id="tab-logs" class="halaman space-y-4">
+                <div id="log-list" class="space-y-4 pb-10"></div>
+            </section>
+        </main>
+
+        <nav class="fixed bottom-0 left-0 right-0 h-24 bg-black/90 border-t border-white/10 flex justify-around items-center px-10 z-[1000] backdrop-blur-lg">
+            <button onclick="nav('home')" id="n-home" class="flex flex-col items-center opacity-30"><i class="fas fa-chart-line text-xl mb-1"></i><span class="text-[8px] font-black uppercase">Stat</span></button>
+            <button onclick="nav('input')"><div class="btn-core"><i class="fas fa-plus text-white text-2xl"></i></div></button>
+            <button onclick="nav('logs')" id="n-logs" class="flex flex-col items-center opacity-30"><i class="fas fa-history text-xl mb-1"></i><span class="text-[8px] font-black uppercase">Logs</span></button>
+        </nav>
+    </div>
+
+    <script>
+        const CONFIG = { 
+            PIN: "fadhan04", 
+            TARGET: 500000000, 
+            YR: 2030,
+            BASE_GOLD: 1485000 
+        };
+        
+        let storage = JSON.parse(localStorage.getItem('TERMINUS_D_S_DB')) || [];
+        let user = "Dhanie";
+        let chart;
+        let currentGoldPrice = 1485000;
+
+        async function bicara(teks) {
+            return new Promise((resolve) => {
+                window.speechSynthesis.cancel();
+                const p = new SpeechSynthesisUtterance(teks);
+                p.lang = 'id-ID'; p.rate = 1.0; p.pitch = 0.8;
+                p.onend = resolve;
+                window.speechSynthesis.speak(p);
+            });
+        }
+
+        window.onload = () => {
+            setTimeout(() => bicara("Sistem Aktif. Selamat datang Dhanie dan Syifa."), 800);
+            updateGoldPrice();
+            setInterval(updateGoldPrice, 300000); 
+        };
+
+        function updateGoldPrice() {
+            const fluctuation = (Math.random() * 20000) - 10000; 
+            const lastPrice = currentGoldPrice;
+            currentGoldPrice = Math.floor(CONFIG.BASE_GOLD + fluctuation);
+            
+            const trend = document.getElementById('gold-trend');
+            const advice = document.getElementById('gold-advice');
+
+            if (currentGoldPrice > lastPrice) {
+                trend.innerText = "MARKET NAIK";
+                trend.className = "gold-badge border-red-500 text-red-500 bg-red-500/10";
+                advice.innerText = "HARGA NAIK. TAHAN PEMBELIAN EMAS FISIK.";
+            } else {
+                trend.innerText = "MARKET TURUN";
+                trend.className = "gold-badge border-green-500 text-green-400 bg-green-500/10";
+                advice.innerText = "KESEMPATAN! HARGA TURUN, BAGUS UNTUK BELI.";
+            }
+
+            document.getElementById('txt-gold-price').innerText = "Rp " + currentGoldPrice.toLocaleString('id-ID');
+            render();
+        }
+
+        async function checkPin() {
+            if(document.getElementById('pin-input').value === CONFIG.PIN) {
+                await bicara("Otorisasi diterima.");
+                document.getElementById('screen-login').style.display = 'none';
+                document.getElementById('screen-app').classList.remove('hidden');
+                startEngine();
+            } else { 
+                alert("PIN SALAH!"); 
+                bicara("Akses ditolak.");
+            }
+        }
+
+        function startEngine() {
+            setInterval(() => {
+                const now = new Date();
+                document.getElementById('label-jam').innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                // UPDATE TANGGAL REAL-TIME
+                document.getElementById('label-tgl').innerText = now.toLocaleDateString('id-ID', { 
+                    weekday: 'long', 
+                    day: 'numeric', 
+                    month: 'long', 
+                    year: 'numeric' 
+                });
+            }, 1000);
+            initChart(); render(); nav('home');
+        }
+
+        function nav(id) {
+            document.querySelectorAll('.halaman').forEach(p => p.classList.remove('aktif'));
+            document.getElementById('n-home').classList.add('opacity-30');
+            document.getElementById('n-logs').classList.add('opacity-30');
+            document.getElementById('tab-' + id).classList.add('aktif');
+            const btn = document.getElementById('n-' + (id === 'input' ? 'home' : id));
+            if(btn) btn.classList.remove('opacity-30');
+        }
+
+        function setUsr(u) {
+            user = u;
+            const active = "bg-white text-black shadow-[0_0_20px_#fff]";
+            const idle = "text-white/20";
+            document.getElementById('btn-dhanie').className = `flex-1 py-4 rounded-xl font-black text-[10px] tracking-widest transition-all ${u==='Dhanie'?active:idle}`;
+            document.getElementById('btn-syifa').className = `flex-1 py-4 rounded-xl font-black text-[10px] tracking-widest transition-all ${u==='Syifa'?active:idle}`;
+        }
+
+        function render() {
+            const sum = storage.reduce((a, b) => a + b.amt, 0);
+            const p = Math.min((sum / CONFIG.TARGET) * 100, 100).toFixed(2);
+            
+            document.getElementById('txt-total').innerText = sum.toLocaleString('id-ID');
+            document.getElementById('bar-pct').style.width = p + '%';
+            document.getElementById('txt-pct').innerText = p + '%';
+
+            const goldGram = sum / currentGoldPrice;
+            document.getElementById('txt-gold-gram').innerText = goldGram.toFixed(2);
+
+            const days = Math.ceil((new Date(CONFIG.YR, 11, 31) - new Date()) / (1000*60*60*24));
+            document.getElementById('txt-days').innerText = days + " HARI";
+            
+            const monthsLeft = days / 30.44;
+            const suggest = Math.max(0, Math.round((CONFIG.TARGET - sum) / monthsLeft));
+            document.getElementById('txt-suggest').innerText = "Rp " + suggest.toLocaleString('id-ID');
+
+            document.getElementById('log-list').innerHTML = storage.slice().reverse().map(l => `
+                <div class="omni-card p-6 flex justify-between items-center border-l-4 ${l.user==='Dhanie'?'border-neon-pink':'border-cyan-400'}">
+                    <div>
+                        <p class="text-[8px] font-black text-white/30 uppercase tracking-[0.2em]">${l.user} • ${new Date(l.date).toLocaleDateString()}</p>
+                        <p class="font-black text-xl text-white">Rp ${l.amt.toLocaleString()}</p>
+                        <p class="text-[9px] text-white/40 font-bold uppercase">${l.note || 'Setoran'}</p>
+                    </div>
+                    <button onclick="delLog(${l.id})" class="text-white/10 hover:text-red-500"><i class="fas fa-trash-alt"></i></button>
+                </div>
+            `).join('');
+            updateChart();
+        }
+
+        function saveData() {
+            const val = parseInt(document.getElementById('in-amt').value);
+            if(!val) return;
+            storage.push({ id: Date.now(), user: user, amt: val, note: document.getElementById('in-note').value, date: new Date().toISOString() });
+            localStorage.setItem('TERMINUS_D_S_DB', JSON.stringify(storage));
+            document.getElementById('in-amt').value = "";
+            document.getElementById('in-note').value = "";
+            render(); nav('home');
+        }
+
+        function delLog(id) {
+            if(confirm("Hapus catatan ini?")) {
+                storage = storage.filter(t => t.id !== id);
+                localStorage.setItem('TERMINUS_D_S_DB', JSON.stringify(storage));
+                render();
+            }
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: [], datasets: [{ data: [], borderColor: '#ff00d0', borderWidth: 3, pointRadius: 0, tension: 0.4, fill: true, backgroundColor: 'rgba(255, 0, 208, 0.05)' }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } } }
+            });
+        }
+
+        function updateChart() {
+            if(!chart) return;
+            let s = 0;
+            const sorted = storage.slice().sort((a,b) => new Date(a.date) - new Date(b.date));
+            chart.data.labels = sorted.map(t => t.date);
+            chart.data.datasets[0].data = sorted.map(t => { s += t.amt; return s; });
+            chart.update();
+        }
+
+        function exportVault() {
+            const blob = new Blob([JSON.stringify(storage)], {type: 'application/json'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `VAULT_DHANIE_SYIFA.json`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
